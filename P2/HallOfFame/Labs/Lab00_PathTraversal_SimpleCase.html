@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Actividad 07: laboratorio File path traversal, simple case de PortSwigger Web Security Academy.">
+  <meta name="theme-color" content="#080b0d">
+  <title>HOF ACT07 // File Path Traversal · Simple Case</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../styles.css">
+  <link rel="stylesheet" href="../halloffame.css">
+  <link rel="stylesheet" href="lab.css">
+  <style>
+    .lab-page .step-evidence-note {
+      margin-top: .75rem; padding: .7rem .8rem;
+      border-left: 2px solid var(--cyan);
+      background: rgba(36,242,208,.035); color: #aebbb4;
+      font-size: .82rem; line-height: 1.55;
+    }
+    .lab-page .comparison-table {
+      width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .88rem;
+    }
+    .lab-page .comparison-table th, .lab-page .comparison-table td {
+      padding: .75rem; border: 1px solid var(--line-soft); text-align: left; vertical-align: top;
+    }
+    .lab-page .comparison-table th {
+      color: var(--cyan); background: rgba(36,242,208,.045); font: .65rem var(--font-mono);
+    }
+    .lab-page .comparison-table td { color: #b8c5bd; }
+    .lab-page .comparison-table code { overflow-wrap: anywhere; }
+    .lab-page .scope-note {
+      border: 1px solid rgba(214,184,107,.3); background: rgba(214,184,107,.045);
+      padding: .9rem 1rem; color: #c9c0a5; line-height: 1.6;
+    }
+    .lab-page .evidence-image img { object-fit: contain; background: #050909; }
+    .lab-page .reference-link { color: var(--cyan); overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="page-frame lab-page">
+    <header class="site-header">
+      <div class="top-rail">
+        <a class="brand" href="https://cyberpunk.fandom.com/wiki/NetWatch" target="_blank" rel="noopener noreferrer" aria-label="Abrir la wiki de NetWatch">
+          <span class="brand-copy brand-net">NET</span>
+          <span class="brand-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="brand-copy brand-tech">TECH</span>
+        </a>
+        <div class="protocol-title">
+          <span>WEB SECURITY LAB NODE</span>
+          <small>ROAD TO HALL OF FAME // ACTIVITY 07</small>
+        </div>
+        <div class="connection-state"><span class="state-dot"></span><span>LAB SOLVED</span></div>
+      </div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a class="nav-item" href="../../../index.html"><span>00</span>INICIO</a>
+        <a class="nav-item" href="../../../P1/index.html"><span>01</span>PARCIAL 01</a>
+        <a class="nav-item active" href="../../index.html"><span>02</span>PARCIAL 02</a>
+        <a class="nav-item" href="../../../P3/index.html"><span>03</span>PARCIAL 03</a>
+        <a class="nav-item" href="../../../indice-portafolio.html"><span>04</span>ÍNDICE-PORTAFOLIO</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="lab-hero">
+        <div class="vector-corner vector-corner-tl" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="vector-corner vector-corner-br" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="ambient-matrix ambient-matrix-a">
+          GET /image?filename=65.jpg<br>
+          filename=../../../etc/passwd<br>
+          HTTP/1.1 200 OK<br>
+          PATH_TRAVERSAL // CONFIRMED
+        </div>
+        <div class="lab-hero-grid">
+          <div>
+            <p class="eyebrow">HOF://ACTIVITY_07/PATH_TRAVERSAL</p>
+            <h1>PATH<br><span>TRAVERSAL</span></h1>
+            <p class="lab-title-long">File path traversal, simple case</p>
+            <p class="lab-summary">
+              Laboratorio de PortSwigger Web Security Academy resuelto dentro de un entorno
+              de práctica deliberadamente vulnerable. El endpoint que muestra imágenes de
+              productos recibe el nombre del archivo mediante el parámetro <code>filename</code>.
+              La validación insuficiente permite que una ruta relativa salga del directorio
+              esperado y alcance un archivo local del servidor.
+            </p>
+          </div>
+          <aside class="lab-status-card">
+            <header>ACTIVITY PARAMETERS // 07</header>
+            <dl>
+              <div><dt>CATEGORY</dt><dd>Path Traversal</dd></div>
+              <div><dt>PLATFORM</dt><dd>PortSwigger Academy</dd></div>
+              <div><dt>TOOL</dt><dd>Burp Suite</dd></div>
+              <div><dt>MODULES</dt><dd>Proxy + Repeater</dd></div>
+              <div><dt>ENDPOINT</dt><dd>/image</dd></div>
+              <div><dt>PARAMETER</dt><dd>filename</dd></div>
+              <div><dt>OBJECTIVE</dt><dd>/etc/passwd</dd></div>
+              <div><dt>STATUS</dt><dd class="status-green">SOLVED</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <div class="section-title"><h2>01 // LAB OBJECTIVE</h2><span>VULNERABILITY CONTEXT</span></div>
+        <div class="objective-grid">
+          <article class="lab-copy-card">
+            <p>El laboratorio presenta una vulnerabilidad de path traversal en la funcionalidad que muestra imágenes de productos. La petición utiliza el parámetro <code>filename</code> para identificar el recurso que debe devolver el servidor.</p>
+            <p>El objetivo consiste en recuperar el contenido de <code>/etc/passwd</code>. La prueba demuestra que una entrada controlada por el usuario puede incluir segmentos de recorrido de directorios y escapar de la ubicación prevista para los archivos de imagen.</p>
+          </article>
+          <aside class="signal-card">
+            <span>CONFIRMED TEST VALUE</span>
+            <strong>../../../etc/passwd</strong>
+            <small>EXPECTED RESULT // LOCAL FILE CONTENT</small>
+          </aside>
+        </div>
+        <p class="scope-note"><strong>Alcance:</strong> la comprobación se realizó exclusivamente en el laboratorio asignado de PortSwigger Web Security Academy. La evidencia no corresponde a un servidor de producción ni a un sistema de terceros.</p>
+      </section>
+
+      <section class="lab-section">
+        <div class="section-title"><h2>02 // RESOLUTION PATH</h2><span>OFFICIAL 3-STEP FLOW</span></div>
+        <ol class="resolution-list">
+          <li><span>01</span><p>Utilizamos Burp Suite para interceptar y modificar una solicitud que obtiene una imagen de producto.</p></li>
+          <li><span>02</span><p>Modificamos el parámetro <code>filename</code> para asignarle el valor <code>../../../etc/passwd</code>.</p></li>
+          <li><span>03</span><p>Enviamos la solicitud y observamos que la respuesta contiene el contenido del archivo <code>/etc/passwd</code>.</p></li>
+        </ol>
+        <div class="request-sample">
+          <small>SUCCESSFUL REQUEST // REPEATER</small>
+          <code>GET /image?filename=../../../etc/passwd HTTP/1.1</code>
+        </div>
+        <p class="step-evidence-note">Durante la comprobación también se probó primero la ruta absoluta <code>/etc/passwd</code>, que devolvió <code>400 Bad Request</code> con el mensaje <code>No such file</code>. La prueba con segmentos <code>../</code> sí produjo una respuesta <code>200 OK</code> con el contenido solicitado.</p>
+      </section>
+
+      <section class="lab-section evidence-run">
+        <div class="section-title"><h2>03 // EVIDENCE RUN</h2><span>BURP SUITE // PROXY + REPEATER</span></div>
+        <article class="evidence-step">
+          <div class="step-copy">
+            <span class="step-id">STEP_00 // REQUEST DISCOVERY</span>
+            <h3>Identificamos la solicitud de imagen</h3>
+            <p>En <strong>Proxy → HTTP history</strong> se localiza una solicitud <code>GET /image?filename=65.jpg</code>. El valor del parámetro permite reconocer el recurso de imagen y el punto de entrada que será examinado.</p>
+            <p class="step-evidence-note">La copia publicada oculta el valor de la cookie de sesión presente en la captura original.</p>
+          </div>
+          <a class="evidence-image" href="../Evidencias/Lab00/00_proxy_http_history.webp" target="_blank" rel="noopener noreferrer">
+            <img src="../Evidencias/Lab00/00_proxy_http_history.webp" alt="Burp Suite HTTP history con solicitud de imagen seleccionada y cookie de sesión redactada" loading="lazy">
+          </a>
+        </article>
+
+        <article class="evidence-step reverse">
+          <div class="step-copy">
+            <span class="step-id">STEP_01 // BASELINE</span>
+            <h3>Establecemos el comportamiento normal</h3>
+            <p>La solicitud original con <code>filename=65.jpg</code> devuelve <code>HTTP/1.1 200 OK</code>, un tipo de contenido <code>image/jpeg</code> y datos binarios de imagen. Este resultado sirve como referencia antes de modificar la entrada.</p>
+          </div>
+          <a class="evidence-image" href="../Evidencias/Lab00/01_repeater_baseline.webp" target="_blank" rel="noopener noreferrer">
+            <img src="../Evidencias/Lab00/01_repeater_baseline.webp" alt="Burp Repeater con solicitud normal de imagen y respuesta 200 OK JPEG; cookie redactada" loading="lazy">
+          </a>
+        </article>
+
+        <article class="evidence-step">
+          <div class="step-copy">
+            <span class="step-id">STEP_02 // ABSOLUTE PATH TEST</span>
+            <h3>La ruta absoluta no devuelve el archivo</h3>
+            <p>Se sustituye temporalmente el valor del parámetro por <code>/etc/passwd</code>. En esta prueba la aplicación responde <code>400 Bad Request</code> y muestra <code>No such file</code>; por tanto, esta variante no resuelve el objetivo del laboratorio.</p>
+          </div>
+          <a class="evidence-image" href="../Evidencias/Lab00/02_absolute_path_rejected.webp" target="_blank" rel="noopener noreferrer">
+            <img src="../Evidencias/Lab00/02_absolute_path_rejected.webp" alt="Burp Repeater muestra una prueba con ruta absoluta que devuelve 400 Bad Request" loading="lazy">
+          </a>
+        </article>
+
+        <article class="evidence-step reverse">
+          <div class="step-copy">
+            <span class="step-id">STEP_03 // TRAVERSAL CONFIRMED</span>
+            <h3>El recorrido relativo permite leer el archivo</h3>
+            <p>Al utilizar <code>../../../etc/passwd</code> en el parámetro <code>filename</code>, la respuesta cambia a <code>200 OK</code> y muestra entradas del archivo de cuentas del sistema, entre ellas la cuenta <code>root</code>. La diferencia confirma el path traversal.</p>
+            <div class="request-sample"><small>OBSERVED RESULT</small><code>HTTP/1.1 200 OK // /etc/passwd content</code></div>
+          </div>
+          <a class="evidence-image" href="../Evidencias/Lab00/03_traversal_success.webp" target="_blank" rel="noopener noreferrer">
+            <img src="../Evidencias/Lab00/03_traversal_success.webp" alt="Burp Repeater muestra la respuesta 200 OK con contenido de etc passwd; cookie redactada" loading="lazy">
+          </a>
+        </article>
+
+        <article class="evidence-step solved-evidence">
+          <div class="step-copy">
+            <span class="step-id">FINAL // LAB VALIDATION</span>
+            <h3>PortSwigger confirma el resultado</h3>
+            <p>La página del laboratorio muestra el estado <strong>Solved</strong>. Esta evidencia final confirma que se cumplió el objetivo didáctico de recuperar el contenido solicitado.</p>
+          </div>
+          <a class="evidence-image" href="../Evidencias/Lab00/04_lab_solved.webp" target="_blank" rel="noopener noreferrer">
+            <img src="../Evidencias/Lab00/04_lab_solved.webp" alt="PortSwigger Web Security Academy mostrando File path traversal, simple case como Solved" loading="lazy">
+          </a>
+        </article>
+      </section>
+
+      <section class="lab-section">
+        <div class="section-title"><h2>04 // TECHNICAL ANALYSIS</h2><span>ROOT CAUSE + IMPACT</span></div>
+        <div class="analysis-grid-lab">
+          <article><span>01</span><h3>Entrada controlada</h3><p>El endpoint utiliza el valor de <code>filename</code> para localizar el recurso que debe devolver.</p></article>
+          <article><span>02</span><h3>Validación insuficiente</h3><p>La aplicación no restringe de forma efectiva el resultado de la ruta al directorio previsto para las imágenes.</p></article>
+          <article><span>03</span><h3>Impacto confirmado</h3><p>La confidencialidad se ve comprometida al poder leer un archivo local fuera del conjunto de imágenes esperado.</p></article>
+          <article><span>04</span><h3>Mitigación</h3><p>Preferir identificadores de archivo permitidos; validar entradas y canonicalizar la ruta final, comprobando que permanezca dentro del directorio autorizado.</p></article>
+        </div>
+        <div class="objective-grid" style="margin-top:1rem;">
+          <article class="lab-copy-card">
+            <h3 style="color:var(--acid);margin-top:0;">Impacto sobre la tríada CIA</h3>
+            <p><strong>Confidencialidad:</strong> afectación demostrada por la lectura de <code>/etc/passwd</code>.</p>
+            <p><strong>Integridad:</strong> no se demostró modificación de archivos durante este laboratorio.</p>
+            <p><strong>Disponibilidad:</strong> no se demostró interrupción o degradación del servicio.</p>
+          </article>
+          <aside class="signal-card"><span>LESSON LEARNED</span><strong>VALIDATE THE FINAL PATH</strong><small>NOT ONLY THE USER INPUT</small></aside>
+        </div>
+        <p class="step-evidence-note">La recomendación principal es evitar pasar directamente entradas del usuario a las API del sistema de archivos. Cuando sea indispensable, se debe usar una lista permitida de valores, canonicalizar la ruta y verificar que el destino final quede dentro del directorio base autorizado, de acuerdo con la guía de prevención de PortSwigger.</p>
+      </section>
+
+      <section class="lab-section report-link-section">
+        <div class="section-title"><h2>05 // DOCUMENT PACKAGE</h2><span>INDIVIDUAL REPORT // ACTIVITY 07</span></div>
+        <div class="report-link-card">
+          <div>
+            <strong>ACTIVITY_07_REPORT.PDF</strong>
+            <p>Reporte individual con contexto, procedimiento oficial, comparativa de respuestas, evidencias, impacto y medidas de mitigación.</p>
+          </div>
+          <a class="download-button" href="../Documentos/Actividad07_PathTraversal_SimpleCase.pdf" target="_blank" rel="noopener noreferrer" download="Actividad07_PathTraversal_SimpleCase.pdf">
+            <span>DOWNLOAD PDF</span><small>LAB 00 // SIMPLE CASE</small>
+          </a>
+        </div>
+        <p class="source-note">
+          Referencias:
+          <a class="reference-link" href="https://portswigger.net/web-security/file-path-traversal/lab-simple" target="_blank" rel="noopener noreferrer">PortSwigger - Lab: File path traversal, simple case</a>
+          ·
+          <a class="reference-link" href="https://portswigger.net/web-security/file-path-traversal" target="_blank" rel="noopener noreferrer">PortSwigger - Path traversal and prevention</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div><strong>NET===TECH</strong><span>HOF LAB NODE // 00</span></div>
+      <div><span>BRUNO LUNA · PACLONK D. MEI</span><span>UPSLP · CNO IV — SEGURIDAD INFORMÁTICA · 2026</span></div>
+      <div class="footer-status"><span class="state-dot"></span><span>LAB SOLVED</span></div>
+    </footer>
+  </div>
+</body>
+</html>

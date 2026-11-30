@@ -53,10 +53,12 @@
           <span>ROADMAP ACTIVE</span>
         </div>
       </div>
-      <nav class="main-nav" aria-label="Navegación">
+      <nav class="main-nav" aria-label="Navegación principal">
         <a class="nav-item" href="../../index.html"><span>00</span>INICIO</a>
-        <a class="nav-item" href="../index.html"><span>01</span>PARCIAL 02</a>
-        <a class="nav-item active" href="index.html"><span>02</span>ROAD TO HALL OF FAME</a>
+        <a class="nav-item" href="../../P1/index.html"><span>01</span>PARCIAL 01</a>
+        <a class="nav-item active" href="../index.html" aria-current="page"><span>02</span>PARCIAL 02</a>
+        <a class="nav-item" href="../../P3/index.html"><span>03</span>PARCIAL 03</a>
+        <a class="nav-item" href="../../indice-portafolio.html"><span>04</span>ÍNDICE-PORTAFOLIO</a>
       </nav>
     </header>
 
@@ -84,7 +86,7 @@
 
           <aside class="progress-core">
             <span>PROGRESSION STATUS</span>
-            <strong>05</strong>
+            <strong>06</strong>
             <small>LABS DOCUMENTED</small>
             <div class="progress-track"><i></i></div>
             <p>TRACK: PATH TRAVERSAL / HTML INJECTION</p>
@@ -99,7 +101,24 @@
         </div>
 
         <div class="roadmap">
+          
           <article class="road-node solved">
+            <div class="road-marker"><span>07</span></div>
+            <div class="road-card">
+              <div class="road-card-copy">
+                <div class="road-meta"><span>PATH TRAVERSAL</span><span class="solved-state">SOLVED</span></div>
+                <h3>File path traversal, simple case</h3>
+                <p>El endpoint de imágenes de productos utiliza el parámetro <code>filename</code>. La práctica demuestra que una secuencia relativa de recorrido de directorios puede salir de la ubicación esperada y recuperar el contenido de <code>/etc/passwd</code>.</p>
+                <div class="tech-tags"><span>BURP SUITE</span><span>PROXY</span><span>REPEATER</span><span>PATH TRAVERSAL</span></div>
+                <a class="road-access" href="Labs/Lab00_PathTraversal_SimpleCase.html">ACCESS ACTIVITY 07 →</a>
+              </div>
+              <a class="road-thumb" href="Labs/Lab00_PathTraversal_SimpleCase.html" aria-label="Abrir Actividad 07">
+                <img src="Evidencias/Lab00/04_lab_solved.webp" alt="PortSwigger confirma que el laboratorio simple case está resuelto" loading="lazy">
+              </a>
+            </div>
+          </article>
+
+<article class="road-node solved">
             <div class="road-marker"><span>08</span></div>
             <div class="road-card">
               <div class="road-card-copy">
@@ -198,7 +217,13 @@
           <span>INDIVIDUAL LAB DOCUMENTATION</span>
         </div>
 
+        
         <div class="document-card">
+          <div><span class="doc-kicker">ACTIVITY_07_REPORT.PDF</span><h3>File Path Traversal - Simple Case</h3><p>Reporte individual con la secuencia de validación, respuestas HTTP comparadas, evidencia de lectura de <code>/etc/passwd</code> y recomendaciones de mitigación.</p></div>
+          <a class="download-button" href="Documentos/Actividad07_PathTraversal_SimpleCase.pdf" download="Actividad07_PathTraversal_SimpleCase.pdf"><span>DOWNLOAD ACTIVITY 07</span><small>PDF // INDIVIDUAL REPORT</small></a>
+        </div>
+
+<div class="document-card">
           <div><span class="doc-kicker">ACTIVITY_08_REPORT.PDF</span><h3>Absolute Path Bypass</h3><p>Reporte individual de la Actividad 08 con el procedimiento, evidencias, explicación técnica y resultado del laboratorio.</p></div>
           <a class="download-button" href="Documentos/Actividad08_PathTraversal_AbsolutePathBypass.pdf" download="Actividad08_PathTraversal_AbsolutePathBypass.pdf"><span>DOWNLOAD ACTIVITY 08</span><small>PDF // INDIVIDUAL REPORT</small></a>
         </div>
@@ -228,7 +253,7 @@
     <footer class="site-footer">
       <div><strong>NET===TECH</strong><span>ROAD TO HALL OF FAME</span></div>
       <div><span>BRUNO LUNA · PACLONK D. MEI</span><span>UPSLP · CNO IV — SEGURIDAD INFORMÁTICA · 2026</span></div>
-      <div class="footer-status"><span class="state-dot"></span><span>05 NODES SOLVED</span></div>
+      <div class="footer-status"><span class="state-dot"></span><span>06 NODES SOLVED</span></div>
     </footer>
   </div>
 </body>
